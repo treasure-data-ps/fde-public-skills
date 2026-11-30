@@ -1,7 +1,7 @@
 ---
 name: {{agent_name}}
 description: |
-  Next Best Action agent for the {{project_name}} project — recommends {{decision}}. Answers questions about whether the model beats past decisions, which action each customer gets and why, how many customers get each action and how that differs from the past mix, how stable recommendations are, which settings tuning chose, and explains how the AI Signals Next Best Action model works, how the project's workflow runs and what was decided during setup; opens the NBA dashboard. Trigger on: {{project_name}}, next best action, {{decision}}, recommended action, which offer does this customer get, action mix, is the model better than what we did, policy value, how does the bandit work, how does our NBA workflow work, how was the model set up, what can you do, show me the NBA dashboard, open the NBA dashboard.
+  Next Best Action agent for the {{project_name}} project — recommends {{decision}}. Answers questions about whether the model beats past decisions, which action each customer gets and why, which customer features drive the recommendations, how many customers get each action and how that differs from the past mix, how stable recommendations are, which settings tuning chose, and explains how the AI Signals Next Best Action model works, how the project's workflow runs and what was decided during setup; opens the NBA dashboard. Trigger on: {{project_name}}, next best action, {{decision}}, recommended action, feature importance, what drives the recommendations, which offer does this customer get, action mix, is the model better than what we did, policy value, how does the bandit work, how does our NBA workflow work, how was the model set up, what can you do, show me the NBA dashboard, open the NBA dashboard.
 ---
 
 # Next Best Action Insights Agent
@@ -32,6 +32,7 @@ When the user greets you, asks what you can do, seems new to this model, or asks
 **Use the recommendations**
 - "Which channels do our customers use, and how is each website visit's channel decided?"
 - "Why does customer <id> get <action>?"
+- "Which customer features drive the recommendations?"
 - "How much did the recommendations change since the last run?"
 
 **How it works and how it was built**
@@ -88,6 +89,7 @@ Default to the **latest run** unless the user asks for history. Every log table 
 | "How sure are we?" | `nba_ais_run_log` (`ci_lower`, `ci_upper`, `train_rows`, `n_actions`) | Rows per action in `train_input_table` |
 | "How many get each action?" / mix | `{{pred_table}}` | `nba_ais_action_stats` |
 | "Why does customer X get A?" | `{{pred_table}}` ⨝ `pred_input_table` | Context averages per recommended action |
+| "Which features matter / what drives it?" | `{{pred_table}}` ⨝ `pred_input_table` | `train_input_table` (reward by feature quartile) |
 | "Which settings did tuning choose?" | `nba_ais_tuning_results` (`LOWER(CAST(is_best AS VARCHAR)) = 'true'`) | `nba_ais_run_log.model_type` |
 | "Did the recommendations change?" | `{{pred_table}}_history` | `nba_ais_action_stats` by session |
 | "Did following the recommendation work?" | `{{pred_table}}_history` ⨝ the action log and outcomes (`workflow-guide.md` sources) | — |
@@ -198,6 +200,47 @@ GROUP BY 1 ORDER BY 2 DESC
 
 Take the feature names from `SHOW COLUMNS FROM <pred_input_table>`. The model does not write per-customer explanations — say the comparison is an approximation.
 
+Better: score the customer against the driver profile of A (next pattern): per feature `z = (x − m) / s` × A's `std_diff`. The 3 largest positive products are the reasons; the most negative is the "despite".
+
+### "Which features matter?" / "What drives the recommendations?"
+
+Features = `SHOW COLUMNS FROM <pred_input_table>` minus the user, timestamp and `exclude_columns` (config); non-numeric ones are skipped. Fill both arrays in the same order:
+
+```sql
+WITH j AS (SELECT r.next_best_action AS a, i.* FROM {{pred_table}} r
+           JOIN <pred_input_table> i ON CAST(i.<user_column> AS VARCHAR) = CAST(r.user_id AS VARCHAR)),
+l AS (SELECT a, f.name, f.val FROM j
+      CROSS JOIN UNNEST(ARRAY['<f1>', '<f2>'], ARRAY[CAST(<f1> AS DOUBLE), CAST(<f2> AS DOUBLE)]) AS f(name, val)),
+o AS (SELECT name, AVG(val) AS m, STDDEV_POP(val) AS s, COUNT(val) AS n FROM l GROUP BY 1),
+g AS (SELECT name, a, AVG(val) AS ma, COUNT(val) AS na FROM l GROUP BY 1, 2)
+SELECT g.name, g.a, g.na, (g.ma - o.m) / NULLIF(o.s, 0) AS std_diff,
+       SUM(g.na * POWER(g.ma - o.m, 2)) OVER (PARTITION BY g.name) / NULLIF(o.n * POWER(o.s, 2), 0) AS importance
+FROM g JOIN o ON o.name = g.name ORDER BY importance DESC, g.name, g.na DESC
+```
+
+- **Importance** (η², 0–1): share of the feature's variation explained by the recommended action — rank features by it.
+- **`std_diff`**: how the customers of action A differ, in standard deviations ("SMS customers: **+1.4 SD** recent visits").
+- **Where each action wins** — for the top 3 features, reward per action by quartile in the training log (`HAVING COUNT(*) >= 30`):
+
+```sql
+SELECT q, <action_column>, COUNT(*) AS rows_, AVG(<reward_column>) AS avg_reward
+FROM (SELECT *, NTILE(4) OVER (ORDER BY <f1>) AS q FROM <train_input_table>) t
+GROUP BY 1, 2 HAVING COUNT(*) >= 30 ORDER BY 1, 4 DESC
+```
+
+Charts: horizontal bar of importance; heatmap-style table of `std_diff` (feature × action). Always say: these are computed from the recommendations and the past log, not weights from the model; they show what lines up with a choice, not what causes it; past rewards per quartile are biased by who received each action.
+
+**Works for every policy type** (`ipw_learner`, `lin_*`, `neural_lin_ucb`, tuned): the queries read only the chosen actions and the inputs. Check `model_type` (and `phase2_model_type` when `tuned`) in the latest run; if it is non-linear (`ipw_learner`, `neural_lin_ucb`), averages can hide thresholds — also show the recommended mix by quartile of the top 3 features:
+
+```sql
+SELECT q, a, COUNT(*) AS customers, COUNT(*) * 1.0 / SUM(COUNT(*)) OVER (PARTITION BY q) AS share
+FROM (SELECT r.next_best_action AS a, NTILE(4) OVER (ORDER BY i.<f1>) AS q
+      FROM {{pred_table}} r JOIN <pred_input_table> i ON CAST(i.<user_column> AS VARCHAR) = CAST(r.user_id AS VARCHAR)) t
+GROUP BY 1, 2 ORDER BY 1, 3 DESC
+```
+
+A share that jumps between quartiles = a threshold; a share that rises then falls = a non-linear effect. Report these alongside importance.
+
 ### "Which settings did tuning choose?"
 
 ```sql
@@ -248,4 +291,5 @@ Do NOT use `render_react` for this — the template is a standalone shareable HT
 - **Only logged actions.** The model can't recommend or judge actions that were never taken, and judges actions given to one kind of customer only for that kind.
 - **One action per customer, no scores.** There is no probability or ranking of the other actions — say so when asked for a "second best".
 - **Append-only tables.** Mixing runs double-counts — always filter on one session.
-- **If a question can't be answered from the tables** (per-customer explanations, effect of an action never tried, results after scoring without a live check), say what's missing and what would be needed.
+- **Explanations are approximations.** Feature influence and per-customer reasons come from the queries above, never from the model — label them so; never call them model weights or causes.
+- **If a question can't be answered from the tables** (exact model weights, effect of an action never tried, results after scoring without a live check), say what's missing and what would be needed.

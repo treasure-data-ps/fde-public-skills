@@ -127,7 +127,7 @@ LEFT JOIN <source_database>.<table> s ON s.<id_col> = p.id
 | `train_window_days` | `180` | Actions change often → `60`–`90`; history check fails → shorter |
 | `feature_lookback_days` | `90` | Slow buying cycle → `180`–`365` |
 | `reference_date` | `''` | Data ends before today → last event date (query 1) |
-| `model_type`, `epsilon` | `lin_ucb`, `0.1` | Phase 4 answers or tuning results (`ai-signals-guide.md` §5) |
+| `model_type`, `base_classifier`, `epsilon` | `ipw_learner`, `random_forest`, `0.1` (linear policies only) | Phase 4 answers or tuning results (`ai-signals-guide.md` §5) |
 | `impute_type`, `scaler_type` | `median`, `standard` | Heavy outliers → `robust` |
 | `enable_tuning` | `false` | Input stable and `nba_tune` enabled → `true`; sample ratio per the README |
 | `model_name` | `<project_prefix>_nba` | Never shared — same name overwrites the other model |

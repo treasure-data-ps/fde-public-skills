@@ -141,7 +141,7 @@ Only after the user says the model is ready and confirms the move.
 |---|---|
 | Data prep | `sql/touchpoints_union.sql` unions every source (web, email, app, orders …); `sql/touchpoints.sql` sets a channel per event (source → UTM → referrer), inherits it within a session and collapses consecutive same-channel events into sequential touches; `sql/input_features.sql` builds the training log — one row per decision touch in the `train_window_days` before `run date − reward_window_days`, the action per `nba_type` (channel / local time slot / campaign / custom label), its reward until the next touch or `reward_window_days`, numeric context from the `feature_lookback_days` before it — and the scoring table: one row per customer, context at the run date |
 | Tune (optional) | `nba_tune`: time-split, cross-validated off-policy search over preprocessing, estimator and policy; trials appended to `nba_ais_tuning_results` |
-| Train | `nba_train`: contextual-bandit policy (`lin_ucb` default, or the tuned choice), off-policy estimate of its value vs the logged reward; stored under `model_name`; logged to `nba_ais_run_log` / `nba_ais_train_metrics` |
+| Train | `nba_train`: contextual-bandit policy (`ipw_learner` default, or the tuned choice), off-policy estimate of its value vs the logged reward; stored under `model_name`; logged to `nba_ais_run_log` / `nba_ais_train_metrics` |
 | Predict | `nba_predict`: one action per customer → `pred_output_table` (Parent Segment table), `<pred_output_table>_history`, `nba_ais_action_stats` |
 | Explain | The project agent and dashboard read the run log, tuning results, action mix and recommendations |
 
@@ -155,7 +155,7 @@ Only after the user says the model is ready and confirms the move.
 | Workflow project / entry point | `nba_ais` / `nba_ais.dig` (train → predict); `train.dig`, `predict.dig` run alone |
 | Config / project code | `config.yml` / `sql/touchpoints_union.sql` (rewritten per project), `sql/input_features.sql` (context adapted) |
 | Decision types | `nba_type`: `channel`, `time` (`daypart`, `hour`, `dow_daypart`), `campaign`, `custom` |
-| Model | AI Signals `nba_tune` (optional) / `nba_train` / `nba_predict`; `lin_ucb`, `lin_ts`, `lin_eps_greedy`, `ipw_learner` |
+| Model | AI Signals `nba_tune` (optional) / `nba_train` / `nba_predict`; `ipw_learner` (default), `lin_ucb`, `lin_ts`, `lin_eps_greedy` |
 | Key outputs | `pred_output_table` (Parent Segment, default `nba_ais_actions`), `<pred_output_table>_history`, `nba_ais_*` (fixed names) |
 | Agent name | `<project_slug>-agent` (`nba-ai-signal-agent` by default) |
 | Secrets | None — `${secret:td.apikey}` is provided by AI Signals |

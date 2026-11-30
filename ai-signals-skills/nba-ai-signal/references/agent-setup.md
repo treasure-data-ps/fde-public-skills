@@ -4,7 +4,7 @@ NBA AI Signal specifics for `../../shared/customer_agent_pattern.md` (agent name
 
 ## What the agent does
 
-Answers questions about the deployed Next Best Action model — whether the learned policy beats past decisions (estimated policy value vs logged reward, confidence interval, tuning hold-out lift), which actions are recommended to how many customers and how that differs from the past mix, why a customer gets an action, how stable recommendations are between runs, which settings tuning chose, "how was it built" — by querying the `nba_ais_*` tables and the recommendations in the sink database, and builds the standalone HTML dashboard with `references/generate-data.js`.
+Answers questions about the deployed Next Best Action model — whether the learned policy beats past decisions (estimated policy value vs logged reward, confidence interval, tuning hold-out lift), which actions are recommended to how many customers and how that differs from the past mix, why a customer gets an action, which features drive the recommendations, how stable recommendations are between runs, which settings tuning chose, "how was it built" — by querying the `nba_ais_*` tables and the recommendations in the sink database, and builds the standalone HTML dashboard with `references/generate-data.js`.
 
 ## Placeholders
 

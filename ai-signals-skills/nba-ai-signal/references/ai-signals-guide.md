@@ -16,10 +16,10 @@ A **contextual bandit**: from a log of past decisions (which action a customer g
 
 | `model_type` | Policy | Choose when |
 |---|---|---|
-| `lin_ucb` (default) | Linear UCB — adds an uncertainty bonus (`epsilon` = alpha) | Default; keeps trying actions it knows little about |
+| `lin_ucb` (API default) | Linear UCB — adds an uncertainty bonus (`epsilon` = alpha) | Keeps trying actions it knows little about |
 | `lin_ts` | Linear Thompson sampling | Similar to UCB, randomized exploration; ignores `epsilon` |
 | `lin_eps_greedy` | Linear model, explores at rate `epsilon` | Simple and easy to explain |
-| `ipw_learner` | Inverse-propensity-weighted classifier (`base_classifier`: random forest / logistic regression) | Offline learning from a log with known or well-estimated propensities; non-linear context effects |
+| `ipw_learner` | Inverse-propensity-weighted classifier (`base_classifier`: random forest / logistic regression) | **Template default.** Offline learning from a log with known or well-estimated propensities; non-linear context effects |
 | `neural_lin_ucb` | Neural feature encoder + LinUCB | Large logs with non-linear context; training only — not searched by tuning; needs `neural_lin_ucb_params` |
 
 Unsure → turn on tuning (it compares `lin_ucb` and `ipw_learner` by default), or train two projects with different `model_name`s and compare the policy value.
@@ -49,7 +49,7 @@ Rule of thumb: several hundred rows per action at least, each action given to a 
 | `model_name` | `${model_name}` | `nba_model_<input table>` | Overwritten by every run; predict loads it |
 | `user_column`, `action_column`, `reward_column`, `timestamp_column` | config | `user_id`, `action`, `reward`, `timestamp` | Must exist in the input |
 | `exclude_columns` | user + `user_id` + config | — | Pipe-separated `fnmatch` globs (`time|pre_*`); commas are **not** separators |
-| `model_type` | config (untuned) | `lin_ucb` | §1 |
+| `model_type` | config (untuned): `ipw_learner` | `lin_ucb` | §1 |
 | `epsilon` | config (untuned) | `0.1` | 0–1; LinUCB alpha / ε-greedy rate |
 | `impute_type` | config (untuned) | `knn` | `knn`, `hybrid`, `median`, `drop`, `none`; `knn` / `hybrid` → median above 50K rows |
 | `scaler_type` | config (untuned) | `standard` | `standard`, `minmax`, `robust`, `maxabs`, `none` |
@@ -160,11 +160,11 @@ The training metrics are **in-sample** off-policy estimates — read them agains
 
 | Situation | Setting |
 |---|---|
-| First push, unknown data | `lin_ucb`, `epsilon: 0.1`, `median`, `standard`, tuning off |
+| First push, unknown data | `ipw_learner` + `random_forest`, `median`, `standard`, tuning off |
 | Input stable, `nba_tune` enabled | `enable_tuning: true`; sample ratio so ≥ ~50K rows are searched |
 | Log from a randomized test (known assignment probabilities) | `propensity_column` + `propensity_type: true_propensity` — the most reliable estimates |
-| Strong non-linear context effects, enough data | `ipw_learner` with `random_forest`, or tuning |
-| Recommendations collapse onto one action | More / better context features; check that every action was given to varied customers; higher `epsilon` |
+| Small log or a simpler, exploring policy wanted | `lin_ucb` (`epsilon` 0.1), or `base_classifier: logistic_regression` |
+| Recommendations collapse onto one action | More / better context features; check that every action was given to varied customers; higher `epsilon` (linear policies) |
 | Heavy outliers in spend or counts | `scaler_type: robust`, or log-transform in the SQL |
 
 ## 6. Output tables
@@ -196,6 +196,7 @@ No score, probability or ranking of the other actions is written — the output 
 ### Limits
 
 - Top-1 output only; no per-action scores.
+- No feature importance or coefficients. Explanations are computed after the fact from the recommendations and the inputs (project agent: "Which features matter?") — they read only the chosen actions and the inputs, so they work the same for every policy type, tuned or not; for non-linear policies (`ipw_learner`, `neural_lin_ucb`) add the quartile view to catch thresholds.
 - 100 actions at most; numeric features only.
 - Training metrics are in-sample; tuning's hold-out metrics are the out-of-sample view.
 - Without logged propensities, estimates rely on estimated propensities and may be biased.

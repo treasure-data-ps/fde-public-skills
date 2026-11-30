@@ -157,6 +157,7 @@ WHERE a.session_id = (SELECT session_id FROM s WHERE rn = 1) AND b.session_id = 
 | Which settings did tuning pick? | `nba_ais_tuning_results` (`LOWER(CAST(is_best AS VARCHAR)) = 'true'`) |
 | How many customers get each action? | `<pred>`; `nba_ais_action_stats` |
 | How does the mix differ from the past? | `nba_ais_action_stats` |
+| Which features drive the recommendations? | `<pred>` ⨝ `pred_input_table` (η² and standardized mean difference per feature and action); `train_input_table` (reward per action by feature quartile) |
 | Why does customer X get action A? | `<pred>` ⨝ `pred_input_table` (context) vs. the averages of customers getting A |
 | Are recommendations stable over time? | `<pred>_history` |
 | Did following the recommendation pay off? | `<pred>_history` ⨝ the action log and outcomes (`workflow-setup.md` §4 check 6) |

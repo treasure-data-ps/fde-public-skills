@@ -37,6 +37,8 @@ All tables live in `{{sink_database}}`. The workflow writes its logs under **fix
 | **Tuning hold-out lift** (`lift_vs_random_pct`) | Best tuned policy vs a random policy on the latest 30% of the log (not seen in the search) | Positive = the policy beats random choices out of sample |
 | **Action mix** | Share of each action in the past log vs in the recommendations | Shifts toward actions with better results for the customers who get them |
 | **Exploration** (`epsilon`, LinUCB alpha) | How much the policy favors actions it knows little about | — |
+| **Feature importance** (η², 0–1) | Share of a feature's variation explained by the recommended action — computed by the agent, not by the model | Higher = the feature separates the actions more; near 0 = no role |
+| **Driver profile** (`std_diff`) | How far the average of customers recommended an action is from the overall average, in standard deviations | Beyond ±0.5 SD = a clear driver |
 
 Context effects are associations in the past decisions: if an action was only sent to one kind of customer, the model can't judge it for others. A randomized holdout after go-live is the real test.
 

@@ -18,8 +18,8 @@ ml_batch_api_version: stable
 model_name: nba_ais_model
 
 # Used only when enable_tuning is false (tuning chooses them otherwise)
-model_type: lin_ucb             # lin_ucb | lin_ts | lin_eps_greedy | ipw_learner
-epsilon: 0.1                    # lin_ucb: exploration alpha; lin_eps_greedy: exploration rate (0..1)
+model_type: ipw_learner         # ipw_learner | lin_ucb | lin_ts | lin_eps_greedy
+epsilon: 0.1                    # linear policies only (ignored by ipw_learner): lin_ucb alpha; lin_eps_greedy rate (0..1)
 impute_type: median             # median | knn | hybrid | drop | none
 scaler_type: standard           # standard | minmax | robust | maxabs | none
 base_classifier: random_forest  # ipw_learner only: random_forest | logistic_regression
