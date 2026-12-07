@@ -28,6 +28,7 @@ Setup skills are the same for everyone and update with the marketplace; your pro
 | `fde-nba-ai-signal` | Next Best Action with AI Signals — the best offer, campaign or channel per customer, learned from past actions and their outcomes (contextual bandits) | `nba-ai-signal-agent` |
 | `fde-classifier` | Propensity scoring — any yes/no outcome (lead scoring, churn, conversion, response) | `classifier-agent` |
 | `fde-prob-idu` | Probabilistic ID unification — fuzzy matching of duplicate profiles after deterministic IDU | `prob-idu-agent` |
+| `fde-cltv` | Customer lifetime value — predicted spend of each repeat customer over the next months, value percentiles and churn probability | `cltv-agent` |
 
 Five phases: data exploration → requirements doc → first workflow run → hands-on testing with the agent and dashboard (DEV) → Parent Segment attributes, docs and final agent (PROD, when you say the model is ready).
 

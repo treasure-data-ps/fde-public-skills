@@ -13,6 +13,7 @@ Each subfolder is a self-contained solution with its own `SKILL.md` entry point.
 | `nba-ai-signal/` | `fde-nba-ai-signal` | NBA AI Signal — next best action per customer from a contextual-bandit policy (AI Signals `nba_tune` / `nba_train` / `nba_predict`) | `nba-ai-signal-agent` |
 | `nbp/` | `fde-nbp` | NBP — Next Best Product recommendations (AI Signals NBP model) | `nbp-agent` |
 | `prob-idu/` | `fde-prob-idu` | Probabilistic ID unification — fuzzy matching of duplicate profiles (AI Signals `pidu`) | `prob-idu-agent` |
+| `cltv/` | `fde-cltv` | CLTV — customer lifetime value: predicted spend, value percentiles and churn probability (AI Signals CLTV, `bggg` or `flaml`) | `cltv-agent` |
 
 ## Shared workflow pattern
 
