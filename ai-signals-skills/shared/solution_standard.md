@@ -1,7 +1,7 @@
 # ML Solution Standard
 
 **Audience: skill authors and maintainers — not read during a customer engagement.**
-Read this when creating a new ai-signals-skills solution or changing an existing one. During an engagement, Claude follows `playbook.md` in this folder (the runtime playbook); this file defines the shape every solution must have so it plugs into that playbook the same way. `nba-scores/` is the reference implementation.
+Read this when creating a new ai-signals-skills solution or changing an existing one. During an engagement, Claude follows `playbook.md` in this folder (the runtime playbook); this file defines the shape every solution must have so it plugs into that playbook the same way. `nba-scores` (now in `custom-agent-skills/nba-scores/`) follows this standard and remains the reference implementation.
 
 The plugin is an **orchestrator of templates**: each solution ships a workflow template and an agent template, plus instructions for copying them into the user's working directory and customizing the copies. Templates are the single source of truth — instructions never restate what a template already defines.
 

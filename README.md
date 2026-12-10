@@ -24,7 +24,6 @@ Setup skills are the same for everyone and update with the marketplace; your pro
 | `fde-rfm` | RFM segmentation — ten customer segments from recency, frequency and monetary value | `rfm-agent` |
 | `fde-nbp` | Next Best Product — top product and category recommendations per customer | `nbp-agent` |
 | `fde-mta` | Multi-Touch Attribution — channel contribution with Markov, Shapley and standard models | `mta-agent` |
-| `fde-nba-scores` | Next Best Action — best time, channel and campaign per customer, engagement flags | `nba-scores-agent` |
 | `fde-nba-ai-signal` | Next Best Action with AI Signals — the best offer, campaign or channel per customer, learned from past actions and their outcomes (contextual bandits) | `nba-ai-signal-agent` |
 | `fde-classifier` | Propensity scoring — any yes/no outcome (lead scoring, churn, conversion, response) | `classifier-agent` |
 | `fde-prob-idu` | Probabilistic ID unification — fuzzy matching of duplicate profiles after deterministic IDU | `prob-idu-agent` |
@@ -38,6 +37,7 @@ Five phases: data exploration → requirements doc → first workflow run → ha
 |---|---|---|
 | `fde-custom-audience-agent` | An audience and segment-analysis agent on any parent segment (one agent per parent segment), evaluated with ten test prompts | `audience-agent` |
 | `fde-custom-dashboard-builder` | A custom HTML dashboard (new, or from a `.dash` export, HTML file or screenshot), with a workflow only when the data needs one | `<project>-dashboard` |
+| `fde-nba-scores` | Next Best Action — best time, channel and campaign per customer, engagement flags | `nba-scores-agent` |
 
 Agent names get a project prefix when you choose one (e.g. `loyalty-rfm-agent`), so several people can build their own side by side.
 
