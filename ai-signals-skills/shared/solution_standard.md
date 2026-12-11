@@ -100,7 +100,7 @@ Every deviation from §4 must be listed here and stated in the solution's `SKILL
 | `nba-ai-signal` | Phase 1 Step 1 asks the decision type (channel, time, campaign, custom) and the success measure before exploring | The decision type decides which sources form the touchpoint union, which touches are decisions and how the training rows are built |
 | `nba-ai-signal` | Phase 3 writes the project's touchpoint union (`workflow_template/sql/touchpoints_union.sql`) and adapts `sql/input_features.sql` in the working copy, besides the config | The sources and their channel extraction are project-specific; the template ships an example structure, the fixed channel / sequencing logic and the contracts (`sql/README.md`) |
 | `cltv` | Phase 3 writes the project's transaction SQL (`workflow_template/sql/transactions.sql`) in the working copy, besides the config | The purchase definition (sources, purchase rule, refunds, grain) is project-specific; the model reads one transaction-level table, and the template ships the example and the output column aliases |
-| `cltv` | Dashboard tools live in `project_templates/dashboard_template/`, separately from the agent blueprint; a read-only Python collector and offline HTML renderer replace `generate-data.js` | The configuration-driven aggregate bundle supports both BGGG and FLAML, configurable horizons, data-quality/freshness warnings and account-neutral reuse; the project agent can also chart results in chat |
+
 
 ## 6. Conformance checklist
 
